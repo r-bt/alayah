@@ -1,0 +1,5 @@
+# Place your turtle.glb file here
+
+After converting your 3MF file to GLB format, drop it in this directory as `turtle.glb`
+
+Then update `src/Scene3D.js` to use it (see ../SETUP_GUIDE.md for details)
