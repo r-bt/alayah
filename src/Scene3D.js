@@ -419,8 +419,49 @@ export class Scene3D {
     // Update URL
     this.setWorldInURL(targetWorld);
     
-    // Reload the page to load the new world
-    window.location.reload();
+    // Transition to new world without reloading
+    this.transitionToWorld(targetWorld);
+  }
+
+  transitionToWorld(targetWorld) {
+    // Store turtle position
+    const turtlePos = this.turtle.getPosition();
+    
+    // Update current world
+    this.currentWorld = targetWorld;
+    this.worldData = worlds[targetWorld];
+    
+    // Clear old projects
+    this.projects.forEach(project => {
+      this.scene.remove(project.group);
+    });
+    this.projects = [];
+    
+    // Remove old globe
+    if (this.globe) {
+      this.scene.remove(this.globe);
+    }
+    
+    // Update background color
+    this.scene.background = new THREE.Color(this.worldData.backgroundColor);
+    
+    // Recreate environment with new world colors
+    this.createEnvironment();
+    
+    // Recreate portals for new world
+    this.createProjects();
+    
+    // Reposition turtle on new globe (same relative position)
+    const normalized = turtlePos.clone().normalize();
+    const newPos = normalized.multiplyScalar(this.globeRadius);
+    this.turtle.setPosition(newPos.x, newPos.y, newPos.z);
+    
+    // Reorient turtle
+    const normal = new THREE.Vector3(newPos.x, newPos.y, newPos.z).normalize();
+    this.turtle.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), normal);
+    
+    // Update world info display
+    this.updateWorldInfo();
   }
 
   updateWorldInfo() {
